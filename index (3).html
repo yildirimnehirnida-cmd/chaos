@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaos Kontrolü Deney Laboratuvarı — OGY ve Parametrik TDFC</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ogy: #1d4ed8;
+      --ogy-bg: #eff6ff;
+      --tdfc: #d97706;
+      --tdfc-bg: #fffbeb;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+    }
+
+    /* Üst Başlık */
+    header {
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ogy);
+      background: var(--ogy-bg);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 820px;
+    }
+
+    /* Kartlar */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    /* 3 Adımlı Deney Kurulum Alanı */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1.2fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    .step-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .seg-btn span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--ogy);
+      background: #f8fafc;
+    }
+
+    .seg-btn.active {
+      border-color: var(--ogy);
+      background: var(--ogy-bg);
+      box-shadow: inset 0 0 0 1px var(--ogy);
+    }
+
+    .seg-btn.active strong {
+      color: var(--ogy);
+    }
+
+    .slider-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .slider-val {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 10px 0 4px;
+      accent-color: var(--ogy);
+      cursor: pointer;
+    }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: "Consolas", monospace;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+
+    .btn-accent {
+      background: var(--ogy);
+      border-color: var(--ogy);
+      color: #fff;
+    }
+
+    .btn-accent:hover { background: #1e40af; }
+
+    /* Açılır Gelişmiş Ayarlar & Denklemler */
+    details.adv {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    details.adv summary {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.adv summary:hover { color: var(--text); }
+
+    .adv-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .adv-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-inputs label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .mini-inputs input, .mini-inputs select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid #334155;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+
+    .eq-tag {
+      font-family: "Consolas", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-right: 5px;
+    }
+
+    /* Tek Cümlelik Anlaşılır Özet Şeridi */
+    .verdict-bar {
+      background: #f1f5f9;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* İki Yöntem Karşılaştırma Kartları */
+    .compare-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .compare-cards { grid-template-columns: 1fr; }
+    }
+
+    .method-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--ogy);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .method-card.tdfc {
+      border-top-color: var(--tdfc);
+    }
+
+    .mc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .mc-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .mc-name.ogy { color: var(--ogy); }
+    .mc-name.tdfc { color: var(--tdfc); }
+
+    .status-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .st-ok { background: var(--ok-bg); color: var(--ok); }
+    .st-fail { background: var(--fail-bg); color: var(--fail); }
+
+    .mc-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-item {
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .stat-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-item strong {
+      font-family: "Consolas", monospace;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* Grafik Alanı */
+    .plot-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .plot-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sw { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+    .sw-dash { width: 16px; height: 0; border-top: 2px dashed; display: inline-block; }
+
+    canvas {
+      width: 100%;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .tab-row {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Rapor Referans Tablosu */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+
+    .ref-table th, .ref-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .ref-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .live-mc {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow">TÜBİTAK 2204-A Matematik • Canlı Simülasyon Laboratuvarı</span>
+      <h1>Kaotik Sistemlerde OGY ve Parametrik TDFC Karşılaştırması</h1>
+      <p>
+        Bu araç, kaotik bir sistemi kararlı tutmaya çalışan <strong>OGY</strong> ve <strong>Parametrik TDFC</strong> algoritmalarını aynı gürültü ve aynı müdahale bütçesi (|Δp| ≤ 0.15) altında yan yana yarıştırır. Aşağıdan modeli ve bozucu etkiyi seçip sürgüyü kaydırarak iki yöntemin ne zaman kırıldığını canlı izleyebilirsiniz.
+      </p>
+    </header>
+
+    <!-- 3 ADIMLI SADE KONTROL PANELİ -->
+    <section class="card">
+      <div class="steps-grid">
+        <!-- ADIM 1 -->
+        <div>
+          <div class="step-label">1. Test Modeli Seçin</div>
+          <div class="pill-group" id="modelBtns">
+            <button type="button" class="seg-btn active" data-model="loj">
+              <strong>1B Lojistik Harita</strong>
+              <span>Ana model (r₀ = 3.8, λ = −1.8)</span>
+            </button>
+            <button type="button" class="seg-btn" data-model="hen">
+              <strong>2B Hénon Haritası</strong>
+              <span>Doğrulama modeli (a₀ = 1.4, b = 0.3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ADIM 2 -->
+        <div>
+          <div class="step-label">2. Bozucu Etki Türü Seçin</div>
+          <div class="pill-group" id="scenarioBtns">
+            <button type="button" class="seg-btn active" data-scen="dyn">
+              <strong>Dinamik (İçsel) Gürültü — D</strong>
+              <span>Sisteme her adımda doğrudan rastgele darbe eklenir.</span>
+            </button>
+            <button type="button" class="seg-btn" data-scen="meas">
+              <strong>Ölçüm (Sensör) Gürültüsü — η</strong>
+              <span>Sistem gürültüsüzdür; sensör durumu hatalı ölçer.</span>
+            </button>
+            <button type="button" class="seg-btn" data-scen="drift">
+              <strong>Parametre Kayması — Δr / Δa</strong>
+              <span>Sistemin gerçek denge noktası zamanla kayar.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ADIM 3 -->
+        <div>
+          <div class="step-label">
+            <span>3. Şiddeti Ayarlayın</span>
+          </div>
+          <div class="slider-box">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span id="sliderTitle" style="font-size:0.8rem; color:var(--muted); font-weight:600;">Dinamik Gürültü (D)</span>
+              <span id="sliderVal" class="slider-val">0.0043</span>
+            </div>
+            <input type="range" id="levelSlider" min="0" max="15" step="1" value="5" />
+            <div class="ticks">
+              <span id="tickMin">0.0005</span>
+              <span>16 Rapor Seviyesi</span>
+              <span id="tickMax">0.0120</span>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn btn-accent" id="critBtn">Kritik Eşiği Göster</button>
+              <button type="button" class="btn" id="nextTrialBtn">Yeni Deneme (#1)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AÇILIR GELİŞMİŞ AYARLAR VE RAPOR DENKLEMLERİ -->
+      <details class="adv">
+        <summary>Gelişmiş Ayarlar ve Aktif Rapor Denklemleri (Eşitlik 1–12)</summary>
+        <div class="adv-grid">
+          <div class="mini-inputs">
+            <div>
+              <label for="seedInput">Tohum (seed)</label>
+              <input type="number" id="seedInput" value="42" min="1" max="99999" />
+            </div>
+            <div>
+              <label for="trialInput">Tekrar No (1–100)</label>
+              <input type="number" id="trialInput" value="1" min="1" max="100" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="viewWindow">Zaman Serisi Görünümü</label>
+              <select id="viewWindow">
+                <option value="auto">Otomatik (Kırılmaya Odaklan)</option>
+                <option value="150">İlk 150 Adım</option>
+                <option value="500">İlk 500 Adım</option>
+                <option value="2000">Tüm 2000 Adım</option>
+              </select>
+            </div>
+          </div>
+          <div class="eq-box" id="eqBox"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ANLAŞILIR TEK CÜMLELİK ÖZET -->
+    <div class="verdict-bar" id="verdictBar">—</div>
+
+    <!-- İKİ YÖNTEMİN SEÇİLİ DENEME SONUÇLARI -->
+    <section class="compare-cards">
+      <div class="method-card">
+        <div class="mc-head">
+          <span class="mc-name ogy">OGY Kontrolü</span>
+          <span id="ogyBadge" class="status-badge">—</span>
+        </div>
+        <div class="mc-stats">
+          <div class="stat-item"><span>Dayanma Süresi (τ)</span><strong id="ogyTau">—</strong></div>
+          <div class="stat-item"><span>Sapma (RMSE)</span><strong id="ogyRmse">—</strong></div>
+          <div class="stat-item"><span>Efor (⟨F²⟩)</span><strong id="ogyF2">—</strong></div>
+        </div>
+      </div>
+
+      <div class="method-card tdfc">
+        <div class="mc-head">
+          <span class="mc-name tdfc">Parametrik TDFC</span>
+          <span id="tdfcBadge" class="status-badge">—</span>
+        </div>
+        <div class="mc-stats">
+          <div class="stat-item"><span>Dayanma Süresi (τ)</span><strong id="tdfcTau">—</strong></div>
+          <div class="stat-item"><span>Sapma (RMSE)</span><strong id="tdfcRmse">—</strong></div>
+          <div class="stat-item"><span>Efor (⟨F²⟩)</span><strong id="tdfcF2">—</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANA GRAFİK: CANLI YÖRÜNGE -->
+    <section class="card">
+      <div class="plot-header">
+        <div class="plot-title">Canlı Yörünge (xₙ) — Sistem Hedef Noktada Kalabiliyor mu?</div>
+        <div class="legend">
+          <span class="leg-item"><span class="sw" style="background:var(--ogy);"></span>OGY</span>
+          <span class="leg-item"><span class="sw" style="background:var(--tdfc);"></span>Parametrik TDFC</span>
+          <span class="leg-item"><span class="sw-dash" style="border-color:#16a34a;"></span>Hedef (x*_gerçek)</span>
+          <span class="leg-item"><span class="sw-dash" style="border-color:#dc2626;"></span>Kırılma Sınırı</span>
+        </div>
+      </div>
+      <canvas id="tsCanvas" height="255"></canvas>
+    </section>
+
+    <!-- İKİNCİL GRAFİK (SEKMELİ: KONTROL SİNYALİ VEYA FAZ UZAYI) -->
+    <section class="card">
+      <div class="plot-header">
+        <div class="plot-title" id="subPlotTitle">Kontrol Müdahale Sinyali (Δrₙ) ve Ortak Bütçe (±0.15)</div>
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" id="tabCtrl">Kontrol Sinyali (Δpₙ)</button>
+          <button type="button" class="tab-btn" id="tabPhase">Faz Uzayı / Dönüş Haritası</button>
+        </div>
+      </div>
+      <canvas id="subCanvas" height="220"></canvas>
+    </section>
+
+    <!-- RAPOR REFERANS ÇIKTISI (n = 100, PYTHON seed = 42) -->
+    <section class="card">
+      <div class="plot-header" style="margin-bottom:4px;">
+        <div>
+          <div class="plot-title">Rapordaki 100 Tekrarlı İstatistiksel Sonuçlar (Python, seed = 42)</div>
+          <div style="font-size:0.78rem; color:var(--muted);" id="refSub">Seçili seviye için Tablo 4–5 / Ek 2 ile birebir değerler</div>
+        </div>
+        <button type="button" class="btn" style="flex:0 0 auto; padding:7px 12px;" id="runMcBtn">
+          Tarayıcıda 100 Tekrarı Canlı Doğrula
+        </button>
+      </div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Yöntem</th>
+            <th>Ortalama Süre ⟨τ⟩ ± SD</th>
+            <th>Medyan</th>
+            <th>2000 Adım Başarı</th>
+            <th>Ortalama RMSE</th>
+            <th>Ortalama ⟨F²⟩</th>
+            <th>İstatistiksel Test</th>
+          </tr>
+        </thead>
+        <tbody id="refBody"></tbody>
+      </table>
+      <div class="live-mc" id="liveMcBox"></div>
+    </section>
+
+    <footer>
+      Proje raporundaki Eşitlik 1–12 ve Tablo 1–3 parametreleriyle birebir çalışır • İnternetsiz tek dosya laboratuvar.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. RAPORDAN BİREBİR ALINAN 16 SEVİYELİK REFERANS ÇIKTILARI (n=100, seed=42)
+    // =========================================================================
+    const REPORT_REF = {"loj_dyn":[{"l":0.0005,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0005,"of":2e-05,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0012,"tf":4e-05,"tst":"Fark Yok","p":1.0},{"l":0.001267,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0013,"of":0.00014,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0031,"tf":0.00023,"tst":"Fark Yok","p":1.0},{"l":0.002033,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.002,"of":0.00036,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.005,"tf":0.0006,"tst":"Fark Yok","p":1.0},{"l":0.0028,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0028,"of":0.00068,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0068,"tf":0.0011,"tst":"Fark Yok","p":1.0},{"l":0.003567,"om":1970.2,"osd":178.3,"omed":2000.0,"oh":97,"or":0.0036,"of":0.0011,"tm":1676.7,"tsd":540.4,"tmed":2000.0,"th":66,"tr":0.0088,"tf":0.00175,"tst":"WSRT","p":5.212038457195396e-06},{"l":0.004333,"om":1169.7,"osd":705.8,"omed":1248.5,"oh":30,"or":0.0057,"of":0.00162,"tm":563.7,"tsd":573.6,"tmed":367.5,"th":6,"tr":0.0121,"tf":0.00261,"tst":"WSRT","p":1.5311149785578536e-09},{"l":0.0051,"om":268.8,"osd":300.9,"omed":165.5,"oh":0,"or":0.0098,"of":0.00209,"tm":189.5,"tsd":194.8,"tmed":109.0,"th":0,"tr":0.0149,"tf":0.00314,"tst":"WSRT","p":0.05171959016165519},{"l":0.005867,"om":91.8,"osd":94.7,"omed":60.0,"oh":0,"or":0.0145,"of":0.00247,"tm":80.8,"tsd":71.3,"tmed":57.5,"th":0,"tr":0.0182,"tf":0.00367,"tst":"WSRT","p":0.7257094159822778},{"l":0.006633,"om":39.7,"osd":35.5,"omed":29.5,"oh":0,"or":0.0192,"of":0.0025,"tm":50.5,"tsd":42.6,"tmed":39.5,"th":0,"tr":0.0204,"tf":0.00355,"tst":"WSRT","p":0.011614126539238516},{"l":0.0074,"om":23.9,"osd":20.4,"omed":16.5,"oh":0,"or":0.0225,"of":0.0025,"tm":35.2,"tsd":28.3,"tmed":28.0,"th":0,"tr":0.0228,"tf":0.00409,"tst":"WSRT","p":0.0006500530803188718},{"l":0.008167,"om":18.1,"osd":13.2,"omed":15.0,"oh":0,"or":0.0249,"of":0.00268,"tm":21.8,"tsd":18.8,"tmed":14.0,"th":0,"tr":0.0266,"tf":0.00393,"tst":"WSRT","p":0.0773597118601308},{"l":0.008933,"om":13.9,"osd":12.7,"omed":11.0,"oh":0,"or":0.0275,"of":0.00276,"tm":19.2,"tsd":15.0,"tmed":16.5,"th":0,"tr":0.0274,"tf":0.00408,"tst":"WSRT","p":0.00017188593047317335},{"l":0.0097,"om":10.4,"osd":8.1,"omed":8.0,"oh":0,"or":0.0304,"of":0.00244,"tm":14.5,"tsd":12.4,"tmed":11.0,"th":0,"tr":0.0301,"tf":0.0041,"tst":"WSRT","p":0.00041248702174376945},{"l":0.010467,"om":9.4,"osd":7.0,"omed":7.0,"oh":0,"or":0.0308,"of":0.00259,"tm":14.1,"tsd":11.5,"tmed":10.0,"th":0,"tr":0.0303,"tf":0.00403,"tst":"WSRT","p":1.1129722611716827e-05},{"l":0.011233,"om":8.9,"osd":5.8,"omed":7.0,"oh":0,"or":0.0328,"of":0.00245,"tm":12.6,"tsd":9.5,"tmed":9.5,"th":0,"tr":0.0307,"tf":0.00413,"tst":"WSRT","p":0.00014759168497919216},{"l":0.012,"om":6.9,"osd":4.0,"omed":6.0,"oh":0,"or":0.0351,"of":0.0021,"tm":11.6,"tsd":8.9,"tmed":9.0,"th":0,"tr":0.0326,"tf":0.00395,"tst":"WSRT","p":1.3475342124689164e-07}],"loj_meas":[{"l":0.0005,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0009,"of":9e-05,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0012,"tf":3e-05,"tst":"Fark Yok","p":1.0},{"l":0.001267,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0023,"of":0.00058,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.003,"tf":0.00022,"tst":"Fark Yok","p":1.0},{"l":0.002033,"om":1374.8,"osd":721.9,"omed":1855.5,"oh":44,"or":0.0048,"of":0.0015,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0047,"tf":0.00056,"tst":"WSRT","p":7.544778688384163e-11},{"l":0.0028,"om":121.6,"osd":112.5,"omed":96.0,"oh":0,"or":0.0127,"of":0.00249,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0064,"tf":0.00104,"tst":"WSRT","p":3.892385512934327e-18},{"l":0.003567,"om":33.1,"osd":28.5,"omed":26.0,"oh":0,"or":0.0199,"of":0.00304,"tm":1630.6,"tsd":599.1,"tmed":2000.0,"th":67,"tr":0.0085,"tf":0.00166,"tst":"WSRT","p":4.13098871972416e-18},{"l":0.004333,"om":17.1,"osd":13.5,"omed":12.5,"oh":0,"or":0.0245,"of":0.00299,"tm":696.2,"tsd":596.5,"tmed":560.0,"th":8,"tr":0.0111,"tf":0.00235,"tst":"WSRT","p":8.328440343904301e-18},{"l":0.0051,"om":11.5,"osd":7.9,"omed":9.0,"oh":0,"or":0.029,"of":0.00337,"tm":142.0,"tsd":124.6,"tmed":103.0,"th":0,"tr":0.0153,"tf":0.00305,"tst":"WSRT","p":9.873420659970006e-18},{"l":0.005867,"om":8.7,"osd":5.0,"omed":7.0,"oh":0,"or":0.0303,"of":0.0031,"tm":67.0,"tsd":56.1,"tmed":49.5,"th":0,"tr":0.0168,"tf":0.00307,"tst":"WSRT","p":8.883654943458071e-18},{"l":0.006633,"om":8.2,"osd":5.7,"omed":6.5,"oh":0,"or":0.0334,"of":0.00312,"tm":44.6,"tsd":41.9,"tmed":32.0,"th":0,"tr":0.0206,"tf":0.00357,"tst":"WSRT","p":5.395584304420812e-17},{"l":0.0074,"om":7.2,"osd":4.2,"omed":6.0,"oh":0,"or":0.0342,"of":0.00314,"tm":25.0,"tsd":19.8,"tmed":19.0,"th":0,"tr":0.0247,"tf":0.00373,"tst":"WSRT","p":2.8981749483422232e-15},{"l":0.008167,"om":7.1,"osd":3.8,"omed":7.0,"oh":0,"or":0.0344,"of":0.00323,"tm":22.9,"tsd":17.1,"tmed":18.5,"th":0,"tr":0.0246,"tf":0.00391,"tst":"WSRT","p":4.662974839923579e-15},{"l":0.008933,"om":5.5,"osd":2.2,"omed":5.0,"oh":0,"or":0.0373,"of":0.00286,"tm":16.9,"tsd":11.8,"tmed":13.0,"th":0,"tr":0.0261,"tf":0.00355,"tst":"WSRT","p":9.110534204530498e-17},{"l":0.0097,"om":5.4,"osd":2.6,"omed":5.0,"oh":0,"or":0.0374,"of":0.00295,"tm":15.3,"tsd":10.3,"tmed":12.0,"th":0,"tr":0.0271,"tf":0.00394,"tst":"WSRT","p":3.371080806140804e-15},{"l":0.010467,"om":5.4,"osd":2.4,"omed":5.0,"oh":0,"or":0.038,"of":0.00309,"tm":12.3,"tsd":7.6,"tmed":9.5,"th":0,"tr":0.0297,"tf":0.00381,"tst":"WSRT","p":4.2406950333730067e-14},{"l":0.011233,"om":5.6,"osd":3.1,"omed":4.0,"oh":0,"or":0.0391,"of":0.00316,"tm":11.1,"tsd":8.1,"tmed":8.0,"th":0,"tr":0.0313,"tf":0.0043,"tst":"WSRT","p":4.156825902858208e-09},{"l":0.012,"om":5.5,"osd":2.4,"omed":5.0,"oh":0,"or":0.0379,"of":0.003,"tm":9.8,"tsd":6.3,"tmed":8.0,"th":0,"tr":0.0322,"tf":0.00417,"tst":"WSRT","p":1.4922002177148334e-10}],"loj_drift":[{"l":0.0,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0,"of":0.0,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0003,"tf":0.0,"tst":"Fark Yok","p":1.0},{"l":0.01,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0012,"of":0.00031,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0003,"tf":0.0,"tst":"Fark Yok","p":1.0},{"l":0.02,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0024,"of":0.0012,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0003,"tf":0.0,"tst":"Fark Yok","p":1.0},{"l":0.03,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0034,"of":0.0026,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0004,"tf":1e-05,"tst":"Fark Yok","p":1.0},{"l":0.04,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0044,"of":0.00445,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0004,"tf":1e-05,"tst":"Fark Yok","p":1.0},{"l":0.05,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0054,"of":0.00673,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0004,"tf":1e-05,"tst":"Fark Yok","p":1.0},{"l":0.06,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0063,"of":0.00937,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0006,"tf":1e-05,"tst":"Fark Yok","p":1.0},{"l":0.07,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0072,"of":0.01235,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0005,"tf":1e-05,"tst":"Fark Yok","p":1.0},{"l":0.08,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0081,"of":0.01564,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0007,"tf":2e-05,"tst":"Fark Yok","p":1.0},{"l":0.09,"om":283.4,"osd":696.1,"omed":4.0,"oh":14,"or":0.0422,"of":0.00147,"tm":1900.2,"tsd":437.2,"tmed":2000.0,"th":95,"tr":0.0026,"tf":0.0004,"tst":"WSRT","p":2.2571768119076647e-19},{"l":0.1,"om":4.0,"osd":0.0,"omed":4.0,"oh":0,"or":0.052,"of":0.00052,"tm":1800.3,"tsd":602.0,"tmed":2000.0,"th":90,"tr":0.0048,"tf":0.00048,"tst":"WSRT","p":4.160488277969242e-21},{"l":0.11,"om":4.0,"osd":0.0,"omed":4.0,"oh":0,"or":0.0584,"of":0.00051,"tm":1700.5,"tsd":716.5,"tmed":2000.0,"th":85,"tr":0.0071,"tf":0.00075,"tst":"WSRT","p":8.932052951536852e-20},{"l":0.12,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.0365,"of":0.00063,"tm":1480.8,"tsd":880.3,"tmed":2000.0,"th":74,"tr":0.0126,"tf":0.00124,"tst":"WSRT","p":4.8786670689952485e-18},{"l":0.13,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.0398,"of":0.00061,"tm":1421.0,"tsd":910.5,"tmed":2000.0,"th":71,"tr":0.0138,"tf":0.00159,"tst":"WSRT","p":7.644260635924472e-18},{"l":0.14,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.0432,"of":0.00064,"tm":1401.0,"tsd":919.7,"tmed":2000.0,"th":70,"tr":0.0161,"tf":0.0015,"tst":"WSRT","p":4.133898803298195e-17},{"l":0.15,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.0469,"of":0.00058,"tm":1101.6,"tsd":998.3,"tmed":2000.0,"th":55,"tr":0.0304,"tf":0.00609,"tst":"WSRT","p":1.5579100836712942e-14}],"hen_dyn":[{"l":0.001,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0011,"of":2e-05,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0018,"tf":3e-05,"tst":"Fark Yok","p":1.0},{"l":0.0026,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0027,"of":0.00016,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0046,"tf":0.00021,"tst":"Fark Yok","p":1.0},{"l":0.0042,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0044,"of":0.00041,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0075,"tf":0.00055,"tst":"Fark Yok","p":1.0},{"l":0.0058,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0061,"of":0.00078,"tm":1983.8,"tsd":161.7,"tmed":2000.0,"th":99,"tr":0.0102,"tf":0.00103,"tst":"WSRT","p":0.31731050786291415},{"l":0.0074,"om":1968.1,"osd":187.8,"omed":2000.0,"oh":97,"or":0.0079,"of":0.00128,"tm":1702.8,"tsd":505.0,"tmed":2000.0,"th":65,"tr":0.0136,"tf":0.00166,"tst":"WSRT","p":1.0207121842333243e-05},{"l":0.009,"om":1176.4,"osd":719.3,"omed":1294.5,"oh":30,"or":0.0125,"of":0.00188,"tm":554.5,"tsd":571.7,"tmed":333.0,"th":6,"tr":0.0215,"tf":0.00249,"tst":"WSRT","p":1.0577278876387285e-09},{"l":0.0106,"om":288.9,"osd":288.3,"omed":183.5,"oh":0,"or":0.019,"of":0.00245,"tm":137.6,"tsd":130.8,"tmed":97.0,"th":0,"tr":0.0271,"tf":0.00303,"tst":"WSRT","p":4.093893713364816e-06},{"l":0.0122,"om":86.4,"osd":79.3,"omed":62.0,"oh":0,"or":0.0298,"of":0.00291,"tm":62.9,"tsd":52.7,"tmed":47.0,"th":0,"tr":0.0341,"tf":0.00353,"tst":"WSRT","p":0.017876276023534945},{"l":0.0138,"om":40.0,"osd":37.1,"omed":28.5,"oh":0,"or":0.0361,"of":0.00304,"tm":34.8,"tsd":26.3,"tmed":28.5,"th":0,"tr":0.0402,"tf":0.00348,"tst":"WSRT","p":0.6055956138681097},{"l":0.0154,"om":22.8,"osd":19.8,"omed":16.5,"oh":0,"or":0.0469,"of":0.00307,"tm":27.3,"tsd":24.2,"tmed":18.0,"th":0,"tr":0.0454,"tf":0.00386,"tst":"WSRT","p":0.1405588089439618},{"l":0.017,"om":17.0,"osd":13.5,"omed":13.0,"oh":0,"or":0.0543,"of":0.00306,"tm":19.1,"tsd":16.5,"tmed":13.0,"th":0,"tr":0.0529,"tf":0.00367,"tst":"WSRT","p":0.30345497067339344},{"l":0.0186,"om":12.4,"osd":11.6,"omed":9.0,"oh":0,"or":0.0591,"of":0.00308,"tm":15.9,"tsd":12.3,"tmed":12.5,"th":0,"tr":0.054,"tf":0.00386,"tst":"WSRT","p":0.0023559265339563296},{"l":0.0202,"om":10.0,"osd":8.1,"omed":8.0,"oh":0,"or":0.0631,"of":0.00287,"tm":12.5,"tsd":9.9,"tmed":10.0,"th":0,"tr":0.0609,"tf":0.00357,"tst":"WSRT","p":0.0036455620211523357},{"l":0.0218,"om":8.8,"osd":5.4,"omed":7.0,"oh":0,"or":0.0661,"of":0.00302,"tm":11.6,"tsd":8.5,"tmed":8.0,"th":0,"tr":0.0604,"tf":0.00366,"tst":"WSRT","p":0.0014711128147654729},{"l":0.0234,"om":8.3,"osd":5.3,"omed":7.0,"oh":0,"or":0.0682,"of":0.00278,"tm":10.1,"tsd":7.0,"tmed":8.0,"th":0,"tr":0.0648,"tf":0.00334,"tst":"WSRT","p":0.00969022118588207},{"l":0.025,"om":6.8,"osd":4.1,"omed":6.0,"oh":0,"or":0.0727,"of":0.00248,"tm":8.7,"tsd":5.0,"tmed":7.0,"th":0,"tr":0.0676,"tf":0.00357,"tst":"WSRT","p":3.733254563481779e-05}],"hen_meas":[{"l":0.001,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.002,"of":0.0001,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0023,"tf":6e-05,"tst":"Fark Yok","p":1.0},{"l":0.0026,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0052,"of":0.00066,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0061,"tf":0.00039,"tst":"Fark Yok","p":1.0},{"l":0.0042,"om":1441.9,"osd":706.9,"omed":2000.0,"oh":52,"or":0.0105,"of":0.00173,"tm":1990.0,"tsd":86.1,"tmed":2000.0,"th":98,"tr":0.0098,"tf":0.00102,"tst":"WSRT","p":1.4223576309764776e-09},{"l":0.0058,"om":106.1,"osd":109.1,"omed":81.5,"oh":0,"or":0.0263,"of":0.00283,"tm":1242.8,"tsd":749.6,"tmed":1333.0,"th":40,"tr":0.0158,"tf":0.0019,"tst":"WSRT","p":2.626013710570977e-17},{"l":0.0074,"om":27.5,"osd":22.3,"omed":22.0,"oh":0,"or":0.0419,"of":0.00351,"tm":176.3,"tsd":160.7,"tmed":106.0,"th":0,"tr":0.026,"tf":0.00282,"tst":"WSRT","p":2.5488789391981993e-16},{"l":0.009,"om":14.3,"osd":10.6,"omed":11.0,"oh":0,"or":0.0534,"of":0.00347,"tm":64.1,"tsd":71.4,"tmed":38.0,"th":0,"tr":0.0356,"tf":0.00311,"tst":"WSRT","p":8.890235093322483e-15},{"l":0.0106,"om":10.2,"osd":7.6,"omed":8.5,"oh":0,"or":0.0599,"of":0.00401,"tm":27.8,"tsd":26.3,"tmed":18.5,"th":0,"tr":0.0435,"tf":0.00351,"tst":"WSRT","p":4.147310899326748e-12},{"l":0.0122,"om":7.8,"osd":4.4,"omed":7.0,"oh":0,"or":0.0649,"of":0.00352,"tm":21.4,"tsd":15.6,"tmed":17.0,"th":0,"tr":0.047,"tf":0.00348,"tst":"WSRT","p":5.580079105482168e-14},{"l":0.0138,"om":6.8,"osd":4.2,"omed":6.0,"oh":0,"or":0.0714,"of":0.00376,"tm":14.8,"tsd":11.1,"tmed":10.0,"th":0,"tr":0.0554,"tf":0.0038,"tst":"WSRT","p":2.663538844778968e-11},{"l":0.0154,"om":6.3,"osd":3.3,"omed":5.0,"oh":0,"or":0.0714,"of":0.00364,"tm":11.3,"tsd":7.8,"tmed":9.0,"th":0,"tr":0.0599,"tf":0.00366,"tst":"WSRT","p":3.5405884695645284e-09},{"l":0.017,"om":6.3,"osd":3.2,"omed":6.0,"oh":0,"or":0.0716,"of":0.00372,"tm":9.8,"tsd":6.3,"tmed":8.0,"th":0,"tr":0.063,"tf":0.00397,"tst":"WSRT","p":2.9312889219925474e-08},{"l":0.0186,"om":5.0,"osd":2.2,"omed":4.0,"oh":0,"or":0.0792,"of":0.00347,"tm":9.0,"tsd":5.7,"tmed":7.0,"th":0,"tr":0.0651,"tf":0.00378,"tst":"WSRT","p":4.1005246200036136e-11},{"l":0.0202,"om":5.0,"osd":2.1,"omed":4.5,"oh":0,"or":0.079,"of":0.0034,"tm":7.9,"tsd":4.4,"tmed":6.0,"th":0,"tr":0.0656,"tf":0.00388,"tst":"WSRT","p":1.4224533395012627e-08},{"l":0.0218,"om":5.1,"osd":2.5,"omed":4.0,"oh":0,"or":0.0791,"of":0.00341,"tm":7.3,"tsd":4.0,"tmed":6.0,"th":0,"tr":0.0708,"tf":0.004,"tst":"WSRT","p":4.277884692557277e-06},{"l":0.0234,"om":5.1,"osd":2.3,"omed":4.0,"oh":0,"or":0.08,"of":0.00375,"tm":6.2,"tsd":3.4,"tmed":5.0,"th":0,"tr":0.0753,"tf":0.00404,"tst":"WSRT","p":0.024702645055707222},{"l":0.025,"om":4.7,"osd":1.9,"omed":4.0,"oh":0,"or":0.0805,"of":0.00366,"tm":5.9,"tsd":3.6,"tmed":5.0,"th":0,"tr":0.0732,"tf":0.00381,"tst":"WSRT","p":0.017383710818712244}],"hen_drift":[{"l":0.0,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0001,"of":0.0,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0005,"tf":0.0,"tst":"Fark Yok","p":1.0},{"l":0.013333,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.004,"of":0.0006,"tm":2000.0,"tsd":0.0,"tmed":2000.0,"th":100,"tr":0.0006,"tf":1e-05,"tst":"Fark Yok","p":1.0},{"l":0.026667,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0076,"of":0.00221,"tm":1960.1,"tsd":280.9,"tmed":2000.0,"th":98,"tr":0.0024,"tf":8e-05,"tst":"WSRT","p":0.17971249487899976},{"l":0.04,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0108,"of":0.00462,"tm":1960.1,"tsd":280.9,"tmed":2000.0,"th":98,"tr":0.0022,"tf":8e-05,"tst":"WSRT","p":0.17971249487899976},{"l":0.053333,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0136,"of":0.00767,"tm":1940.1,"tsd":342.4,"tmed":2000.0,"th":97,"tr":0.0029,"tf":0.00015,"tst":"WSRT","p":0.0832645166635504},{"l":0.066667,"om":2000.0,"osd":0.0,"omed":2000.0,"oh":100,"or":0.0162,"of":0.01124,"tm":1820.3,"tsd":574.4,"tmed":2000.0,"th":91,"tr":0.0078,"tf":0.00051,"tst":"WSRT","p":0.0026997960632601866},{"l":0.08,"om":1101.8,"osd":998.0,"omed":2000.0,"oh":55,"or":0.0502,"of":0.00858,"tm":1820.3,"tsd":574.4,"tmed":2000.0,"th":91,"tr":0.0079,"tf":0.00051,"tst":"WSRT","p":8.246229366124956e-08},{"l":0.093333,"om":4.0,"osd":0.0,"omed":4.0,"oh":0,"or":0.1017,"of":0.00049,"tm":1740.4,"tsd":675.0,"tmed":2000.0,"th":87,"tr":0.0123,"tf":0.00063,"tst":"WSRT","p":3.8938827607568533e-20},{"l":0.106667,"om":3.1,"osd":0.2,"omed":3.0,"oh":0,"or":0.0737,"of":0.00073,"tm":1520.6,"tsd":857.3,"tmed":2000.0,"th":76,"tr":0.0212,"tf":0.00088,"tst":"WSRT","p":3.6742383323269005e-17},{"l":0.12,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.0815,"of":0.00061,"tm":1341.0,"tsd":943.8,"tmed":2000.0,"th":67,"tr":0.029,"tf":0.00157,"tst":"WSRT","p":4.1074639429123956e-16},{"l":0.133333,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.0913,"of":0.00065,"tm":1301.0,"tsd":957.4,"tmed":2000.0,"th":65,"tr":0.03,"tf":0.00152,"tst":"WSRT","p":2.3448331426979864e-15},{"l":0.146667,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.1015,"of":0.00067,"tm":1161.1,"tsd":990.8,"tmed":2000.0,"th":58,"tr":0.0376,"tf":0.00149,"tst":"WSRT","p":9.02478627544595e-13},{"l":0.16,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.1127,"of":0.00066,"tm":1001.3,"tsd":1003.8,"tmed":1001.5,"th":50,"tr":0.0462,"tf":0.00151,"tst":"WSRT","p":9.299245674489222e-10},{"l":0.173333,"om":3.0,"osd":0.0,"omed":3.0,"oh":0,"or":0.123,"of":0.00069,"tm":921.3,"tsd":1000.6,"tmed":3.0,"th":46,"tr":0.0503,"tf":0.00128,"tst":"WSRT","p":1.2296095430306937e-07},{"l":0.186667,"om":3.0,"osd":0.1,"omed":3.0,"oh":0,"or":0.1335,"of":0.00081,"tm":761.5,"tsd":974.5,"tmed":3.0,"th":38,"tr":0.0608,"tf":0.00154,"tst":"WSRT","p":1.1011427363304904e-05},{"l":0.2,"om":2.4,"osd":0.5,"omed":2.0,"oh":0,"or":0.1044,"of":0.00087,"tm":721.5,"tsd":963.7,"tmed":3.0,"th":36,"tr":0.0652,"tf":0.00124,"tst":"WSRT","p":2.385205604136822e-10}]};
+
+    // =========================================================================
+    // 2. SABİT PARAMETRELER (TABLO 1 & TABLO 3)
+    // =========================================================================
+    const MAX_STEPS = 2000;
+    const DELTA_P_MAX = 0.15;
+
+    const LOJ_R0 = 3.8;
+    const LOJ_X_STAR = 1.0 - 1.0 / LOJ_R0;
+    const LOJ_EPS = 0.015;
+    const LOJ_KP = 2.50;
+    const LOJ_TOL = 0.05;
+
+    const HEN_A0 = 1.4;
+    const HEN_B = 0.3;
+    const HEN_X_STAR = (-(1.0 - HEN_B) + Math.sqrt((1.0 - HEN_B) ** 2 + 4.0 * HEN_A0)) / (2.0 * HEN_A0);
+    const HEN_Y_STAR = HEN_B * HEN_X_STAR;
+    const HEN_LAM_U = (-2.0 * HEN_A0 * HEN_X_STAR - Math.sqrt((2.0 * HEN_A0 * HEN_X_STAR) ** 2 + 4.0 * HEN_B)) / 2.0;
+    const HEN_EPS = 0.040;
+    const HEN_KP = -1.75;
+    const HEN_TOL = 0.10;
+
+    function linspace(start, stop, num) {
+      const arr = [];
+      const step = (stop - start) / (num - 1);
+      for (let i = 0; i < num; i++) arr.push(start + i * step);
+      return arr;
+    }
+
+    const LEVELS = {
+      loj_dyn: linspace(0.0005, 0.0120, 16),
+      loj_meas: linspace(0.0005, 0.0120, 16),
+      loj_drift: linspace(0.0000, 0.1500, 16),
+      hen_dyn: linspace(0.0010, 0.0250, 16),
+      hen_meas: linspace(0.0010, 0.0250, 16),
+      hen_drift: linspace(0.0000, 0.2000, 16),
+    };
+
+    const CRIT_INDEX = {
+      loj_dyn: 5,   // D = 0.0043 (OGY %30 vs TDFC %6)
+      loj_meas: 3,  // η = 0.0028 (TDFC %100 vs OGY %0)
+      loj_drift: 10,// Δr = 0.1000 (TDFC %90 vs OGY %0)
+      hen_dyn: 5,   // D = 0.0090 (OGY %30 vs TDFC %6)
+      hen_meas: 3,  // η = 0.0058 (TDFC %40 vs OGY %0)
+      hen_drift: 7, // Δa = 0.0933 (TDFC %87 vs OGY %0)
+    };
+
+    // =========================================================================
+    // 3. DETERMINİSTİK RASTGELE SAYI ÜRETECİ (Mulberry32 + Box-Muller)
+    // =========================================================================
+    function createRNG(seed) {
+      let a = (seed >>> 0) || 1;
+      function uniform() {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      let spare = null;
+      function normal() {
+        if (spare !== null) {
+          const v = spare;
+          spare = null;
+          return v;
+        }
+        let u = 0, v = 0;
+        while (u <= 1e-12) u = uniform();
+        v = uniform();
+        const mag = Math.sqrt(-2.0 * Math.log(u));
+        spare = mag * Math.sin(2.0 * Math.PI * v);
+        return mag * Math.cos(2.0 * Math.PI * v);
+      }
+      return { uniform, normal };
+    }
+
+    // =========================================================================
+    // 4. SİMÜLASYON ÇEKİRDEĞİ (EŞİTLİK 1–12)
+    // =========================================================================
+    function simulateTrial(model, scenario, level, rng, recordTrace) {
+      if (model === "loj") {
+        let noiseArr = null;
+        let initPert = 0.0;
+        if (scenario === "dyn") {
+          noiseArr = new Float64Array(MAX_STEPS + 1);
+          for (let i = 0; i <= MAX_STEPS; i++) noiseArr[i] = level * rng.normal();
+        } else if (scenario === "meas") {
+          noiseArr = new Float64Array(MAX_STEPS + 2);
+          for (let i = 0; i <= MAX_STEPS + 1; i++) noiseArr[i] = level * rng.normal();
+        } else {
+          initPert = (rng.uniform() * 2.0 - 1.0) * 0.008;
+        }
+
+        const rTrue = scenario === "drift" ? (LOJ_R0 + level) : LOJ_R0;
+        const xStarTrue = 1.0 - 1.0 / rTrue;
+
+        function runOne(method) {
+          let xc = scenario === "drift" ? (LOJ_X_STAR + initPert) : LOJ_X_STAR;
+          let xp = xc;
+          let xPrevMeas = scenario === "meas" ? (LOJ_X_STAR + noiseArr[0]) : xc;
+
+          const xs = recordTrace ? [xc] : null;
+          const ctrls = recordTrace ? [] : null;
+          let sumSqErr = 0.0, sumSqF = 0.0, stepsDone = 0, broken = false;
+
+          for (let step = 1; step <= MAX_STEPS; step++) {
+            let dr = 0.0;
+            if (scenario === "meas") {
+              const xMeas = xc + noiseArr[step];
+              if (method === "ogy") {
+                if (Math.abs(xMeas - LOJ_X_STAR) < LOJ_EPS) {
+                  const drH = LOJ_R0 * (2.0 * LOJ_X_STAR - 1.0) * (xMeas - LOJ_X_STAR) / (LOJ_X_STAR * (1.0 - LOJ_X_STAR));
+                  if (Math.abs(drH) <= DELTA_P_MAX) dr = drH;
+                }
+              } else {
+                const drH = LOJ_KP * (xMeas - xPrevMeas);
+                if (Math.abs(drH) <= DELTA_P_MAX) dr = drH;
+              }
+              xPrevMeas = xMeas;
+            } else {
+              if (method === "ogy") {
+                if (Math.abs(xc - LOJ_X_STAR) < LOJ_EPS) {
+                  const drH = LOJ_R0 * (2.0 * LOJ_X_STAR - 1.0) * (xc - LOJ_X_STAR) / (LOJ_X_STAR * (1.0 - LOJ_X_STAR));
+                  if (Math.abs(drH) <= DELTA_P_MAX) dr = drH;
+                }
+              } else {
+                const drH = LOJ_KP * (xc - xp);
+                if (Math.abs(drH) <= DELTA_P_MAX) dr = drH;
+              }
+            }
+
+            sumSqF += dr * dr;
+            const xn = (rTrue + dr) * xc * (1.0 - xc) + (scenario === "dyn" ? noiseArr[step] : 0.0);
+            const err = xn - xStarTrue;
+            sumSqErr += err * err;
+            stepsDone = step;
+
+            if (recordTrace) { xs.push(xn); ctrls.push(dr); }
+            if (Math.abs(err) > LOJ_TOL || Number.isNaN(xn)) { broken = true; break; }
+            xp = xc; xc = xn;
+          }
+
+          return {
+            tau: stepsDone, broken,
+            rmse: Math.sqrt(sumSqErr / stepsDone),
+            f2: sumSqF / stepsDone,
+            xs, ys: null, ctrls,
+            xStarNom: LOJ_X_STAR, xStarTrue, yStarTrue: null, tol: LOJ_TOL
+          };
+        }
+        return { ogy: runOne("ogy"), tdfc: runOne("tdfc") };
+      } else {
+        let noiseArr = null;
+        let initPx = 0.0, initPy = 0.0;
+        if (scenario === "dyn") {
+          noiseArr = new Float64Array(MAX_STEPS + 1);
+          for (let i = 0; i <= MAX_STEPS; i++) noiseArr[i] = level * rng.normal();
+        } else if (scenario === "meas") {
+          noiseArr = new Float64Array(MAX_STEPS + 2);
+          for (let i = 0; i <= MAX_STEPS + 1; i++) noiseArr[i] = level * rng.normal();
+        } else {
+          initPx = (rng.uniform() * 2.0 - 1.0) * 0.015;
+          initPy = (rng.uniform() * 2.0 - 1.0) * 0.015;
+        }
+
+        const aTrue = scenario === "drift" ? (HEN_A0 + level) : HEN_A0;
+        const xStarTrue = (-(1.0 - HEN_B) + Math.sqrt((1.0 - HEN_B) ** 2 + 4.0 * aTrue)) / (2.0 * aTrue);
+        const yStarTrue = HEN_B * xStarTrue;
+
+        function runOne(method) {
+          let xc = scenario === "drift" ? (HEN_X_STAR + initPx) : HEN_X_STAR;
+          let yc = scenario === "drift" ? (HEN_Y_STAR + initPy) : HEN_Y_STAR;
+          let xp = xc;
+          let xPrevMeas = scenario === "meas" ? (HEN_X_STAR + noiseArr[0]) : xc;
+
+          const xs = recordTrace ? [xc] : null;
+          const ys = recordTrace ? [yc] : null;
+          const ctrls = recordTrace ? [] : null;
+          let sumSqErr = 0.0, sumSqF = 0.0, stepsDone = 0, broken = false;
+
+          for (let step = 1; step <= MAX_STEPS; step++) {
+            let da = 0.0;
+            if (scenario === "meas") {
+              const xMeas = xc + noiseArr[step];
+              const yMeas = HEN_B * xPrevMeas;
+              if (method === "ogy") {
+                if (Math.hypot(xMeas - HEN_X_STAR, yMeas - HEN_Y_STAR) < HEN_EPS) {
+                  const daH = (HEN_LAM_U * (xMeas - HEN_X_STAR) + (yMeas - HEN_Y_STAR)) / (HEN_X_STAR * HEN_X_STAR);
+                  if (Math.abs(daH) <= DELTA_P_MAX) da = daH;
+                }
+              } else {
+                const daH = HEN_KP * (xMeas - xPrevMeas);
+                if (Math.abs(daH) <= DELTA_P_MAX) da = daH;
+              }
+              xPrevMeas = xMeas;
+            } else {
+              if (method === "ogy") {
+                if (Math.hypot(xc - HEN_X_STAR, yc - HEN_Y_STAR) < HEN_EPS) {
+                  const daH = (HEN_LAM_U * (xc - HEN_X_STAR) + (yc - HEN_Y_STAR)) / (HEN_X_STAR * HEN_X_STAR);
+                  if (Math.abs(daH) <= DELTA_P_MAX) da = daH;
+                }
+              } else {
+                const daH = HEN_KP * (xc - xp);
+                if (Math.abs(daH) <= DELTA_P_MAX) da = daH;
+              }
+            }
+
+            sumSqF += da * da;
+            const xn = 1.0 - (aTrue + da) * (xc * xc) + yc + (scenario === "dyn" ? noiseArr[step] : 0.0);
+            const yn = HEN_B * xc;
+            const dist2 = (xn - xStarTrue) ** 2 + (yn - yStarTrue) ** 2;
+            sumSqErr += dist2;
+            stepsDone = step;
+
+            if (recordTrace) { xs.push(xn); ys.push(yn); ctrls.push(da); }
+            if (Math.sqrt(dist2) > HEN_TOL || Number.isNaN(xn) || Math.abs(xn) > 10.0) { broken = true; break; }
+            xp = xc; xc = xn; yc = yn;
+          }
+
+          return {
+            tau: stepsDone, broken,
+            rmse: Math.sqrt(sumSqErr / stepsDone),
+            f2: sumSqF / stepsDone,
+            xs, ys, ctrls,
+            xStarNom: HEN_X_STAR, xStarTrue, yStarTrue, tol: HEN_TOL
+          };
+        }
+        return { ogy: runOne("ogy"), tdfc: runOne("tdfc") };
+      }
+    }
+
+    // =========================================================================
+    // 5. GRAFİK ÇİZİMİ
+    // =========================================================================
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = parseInt(canvas.getAttribute("height"), 10) || 230;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function computeXMax(res, viewMode) {
+      if (viewMode !== "auto") return parseInt(viewMode, 10);
+      const maxTau = Math.max(res.ogy.tau, res.tdfc.tau);
+      if (res.ogy.broken && res.tdfc.broken) return Math.max(20, Math.min(MAX_STEPS, Math.ceil(maxTau * 1.15)));
+      if (res.ogy.broken || res.tdfc.broken) {
+        const minB = res.ogy.broken ? res.ogy.tau : res.tdfc.tau;
+        return Math.max(40, Math.min(400, Math.ceil(minB * 4.0)));
+      }
+      return 250;
+    }
+
+    function drawTimeSeries(canvas, res, viewMode) {
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pad = { l: 58, r: 18, t: 14, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMax = computeXMax(res, viewMode);
+      const xStarT = res.ogy.xStarTrue;
+      const xStarN = res.ogy.xStarNom;
+      const tol = res.ogy.tol;
+      const yMin = xStarT - tol * 1.35;
+      const yMax = xStarT + tol * 1.35;
+
+      const xToPx = (s) => pad.l + (s / xMax) * pw;
+      const yToPx = (v) => pad.t + (1.0 - (v - yMin) / (yMax - yMin)) * ph;
+
+      // Güvenli bölge dolgusu
+      ctx.fillStyle = "rgba(22, 163, 74, 0.06)";
+      ctx.fillRect(pad.l, yToPx(xStarT + tol), pw, yToPx(xStarT - tol) - yToPx(xStarT + tol));
+
+      // Izgara
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + (i / 4) * (yMax - yMin);
+        const py = yToPx(yv);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px Consolas, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(yv.toFixed(3), pad.l - 7, py + 4);
+      }
+      for (let i = 0; i <= 5; i++) {
+        const xv = Math.round((i / 5) * xMax);
+        const px = xToPx(xv);
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.textAlign = "center";
+        ctx.fillText(String(xv), px, pad.t + ph + 15);
+      }
+
+      // Sınır ve hedef çizgileri
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.7)";
+      ctx.lineWidth = 1.2;
+      [xStarT + tol, xStarT - tol].forEach((b) => {
+        const py = yToPx(b);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      });
+      if (Math.abs(xStarN - xStarT) > 1e-6) {
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.7)";
+        const pyN = yToPx(xStarN);
+        ctx.beginPath(); ctx.moveTo(pad.l, pyN); ctx.lineTo(pad.l + pw, pyN); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(22, 163, 74, 0.85)";
+      const pyT = yToPx(xStarT);
+      ctx.beginPath(); ctx.moveTo(pad.l, pyT); ctx.lineTo(pad.l + pw, pyT); ctx.stroke();
+      ctx.restore();
+
+      function plotLine(arr, color, broken) {
+        const lim = Math.min(arr.length - 1, xMax);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        for (let i = 0; i <= lim; i++) {
+          const px = xToPx(i), py = yToPx(arr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        if (broken && arr.length - 1 <= xMax) {
+          const bx = xToPx(arr.length - 1);
+          const by = Math.max(pad.t + 5, Math.min(pad.t + ph - 5, yToPx(arr[arr.length - 1])));
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      plotLine(res.tdfc.xs, "#d97706", res.tdfc.broken);
+      plotLine(res.ogy.xs, "#1d4ed8", res.ogy.broken);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("İterasyon Adımı (n)", pad.l + pw / 2, h - 4);
+    }
+
+    function drawControlSignal(canvas, res, viewMode) {
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pad = { l: 58, r: 18, t: 14, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMax = computeXMax(res, viewMode);
+      const yMin = -0.175, yMax = 0.175;
+      const xToPx = (s) => pad.l + (s / xMax) * pw;
+      const yToPx = (v) => pad.t + (1.0 - (v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      [-0.15, -0.075, 0, 0.075, 0.15].forEach((yv) => {
+        const py = yToPx(yv);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px Consolas, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(yv.toFixed(2), pad.l - 7, py + 4);
+      });
+      for (let i = 0; i <= 5; i++) {
+        const xv = Math.round((i / 5) * xMax);
+        const px = xToPx(xv);
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.textAlign = "center";
+        ctx.fillText(String(xv), px, pad.t + ph + 15);
+      }
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.75)";
+      ctx.lineWidth = 1.2;
+      [0.15, -0.15].forEach((b) => {
+        const py = yToPx(b);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      });
+      ctx.restore();
+
+      function plotCtrl(arr, color) {
+        const lim = Math.min(arr.length, xMax);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < lim; i++) {
+          const px = xToPx(i + 1), py = yToPx(arr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plotCtrl(res.tdfc.ctrls, "#d97706");
+      plotCtrl(res.ogy.ctrls, "#1d4ed8");
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("İterasyon Adımı (n)", pad.l + pw / 2, h - 4);
+    }
+
+    function drawPhaseSpace(canvas, model, res) {
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pad = { l: 58, r: 18, t: 14, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xT = res.ogy.xStarTrue;
+      const yT = model === "loj" ? xT : res.ogy.yStarTrue;
+      const tol = res.ogy.tol;
+      const span = tol * 1.45;
+      const xMin = xT - span, xMax = xT + span;
+      const yMin = yT - span, yMax = yT + span;
+
+      const xToPx = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const yToPx = (v) => pad.t + (1.0 - (v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const xv = xMin + (i / 4) * (xMax - xMin);
+        const px = xToPx(xv);
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(xv.toFixed(2), px, pad.t + ph + 15);
+
+        const yv = yMin + (i / 4) * (yMax - yMin);
+        const py = yToPx(yv);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(yv.toFixed(2), pad.l - 7, py + 4);
+      }
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+      if (model === "loj") {
+        ctx.strokeStyle = "#94a3b8";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xToPx(xMin), yToPx(yMin)); ctx.lineTo(xToPx(xMax), yToPx(yMax)); ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.65)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.ellipse(xToPx(xT), yToPx(yT), (tol / (xMax - xMin)) * pw, (tol / (yMax - yMin)) * ph, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function drawPts(dataObj, color) {
+        ctx.fillStyle = color;
+        const arrX = dataObj.xs;
+        const n = arrX.length;
+        const start = Math.max(0, n - 450);
+        if (model === "loj") {
+          for (let i = start; i < n - 1; i++) {
+            ctx.beginPath(); ctx.arc(xToPx(arrX[i]), yToPx(arrX[i + 1]), 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          const arrY = dataObj.ys;
+          for (let i = start; i < n; i++) {
+            ctx.beginPath(); ctx.arc(xToPx(arrX[i]), yToPx(arrY[i]), 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      drawPts(res.tdfc, "rgba(217, 119, 6, 0.7)");
+      drawPts(res.ogy, "rgba(29, 78, 216, 0.7)");
+
+      const cx = xToPx(xT), cy = yToPx(yT);
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy);
+      ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+      ctx.fillStyle = "#475569";
+      ctx.font = "11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(model === "loj" ? "xₙ  vs.  xₙ₊₁ (Dönüş Haritası)" : "xₙ  vs.  yₙ (2B Faz Uzayı)", pad.l + pw / 2, h - 4);
+    }
+
+    // =========================================================================
+    // 6. DURUM YÖNETİMİ VE ARAYÜZ GÜNCELLEME
+    // =========================================================================
+    let activeModel = "loj";
+    let activeScenario = "dyn";
+    let activeSubTab = "ctrl";
+
+    const elSlider = document.getElementById("levelSlider");
+    const elSeed = document.getElementById("seedInput");
+    const elTrial = document.getElementById("trialInput");
+    const elView = document.getElementById("viewWindow");
+
+    function fmtP(pVal, testName) {
+      if (testName === "Fark Yok") return "Fark Yok";
+      if (pVal < 0.0001) return `${testName}, p = ${pVal.toExponential(2)}*`;
+      if (pVal < 0.05) return `${testName}, p = ${pVal.toFixed(4)}*`;
+      return `${testName}, p = ${pVal.toFixed(3)}`;
+    }
+
+    function buildVerdict(model, scenario, sym, ref) {
+      const mName = model === "loj" ? "Lojistik Harita'da" : "Hénon Haritası'nda";
+      const valStr = `${sym} = ${ref.l.toFixed(4)}`;
+      if (ref.oh === 100 && ref.th === 100) {
+        if (scenario === "drift" && ref.l > 0) {
+          return `<strong>Özet (${mName}, ${valStr}):</strong> Her iki yöntem de 2000 adımı %100 tamamlıyor; ancak <strong>Parametrik TDFC</strong> yeni denge noktasına kendiliğinden oturarak çok daha düşük hata (RMSE: ${ref.tr.toFixed(4)} vs. ${ref.or.toFixed(4)}) ve çok daha az efor harcıyor.`;
+        }
+        return `<strong>Özet (${mName}, ${valStr}):</strong> Güvenli bölgedeyiz — her iki yöntem de 100 tekrarın tamamında (%100) sistemi kararlı tutuyor. Hata ve efor farklarını aşağıdaki kartlardan kıyaslayabilirsiniz.`;
+      }
+      if (ref.om > ref.tm && ref.p < 0.05) {
+        return `<strong>Özet (${mName}, ${valStr}):</strong> Bu seviyede <strong>OGY</strong> istatistiksel olarak üstün — ortalama <strong>${ref.om.toFixed(1)} adım</strong> (%${ref.oh} başarı) dayanırken Parametrik TDFC <strong>${ref.tm.toFixed(1)} adımda</strong> (%${ref.th} başarı) kırılıyor.`;
+      }
+      if (ref.tm > ref.om && ref.p < 0.05) {
+        return `<strong>Özet (${mName}, ${valStr}):</strong> Bu seviyede <strong>Parametrik TDFC</strong> istatistiksel olarak üstün — ortalama <strong>${ref.tm.toFixed(1)} adım</strong> (%${ref.th} başarı) dayanırken OGY <strong>${ref.om.toFixed(1)} adımda</strong> (%${ref.oh} başarı) kırılıyor.`;
+      }
+      return `<strong>Özet (${mName}, ${valStr}):</strong> İki yöntem geçiş/çaprazlama bölgesinde birbirine yakın performans sergiliyor (OGY: ${ref.om.toFixed(1)} adım, TDFC: ${ref.tm.toFixed(1)} adım).`;
+    }
+
+    function updateEquations(model, scenario) {
+      const box = document.getElementById("eqBox");
+      if (model === "loj") {
+        const sLine = scenario === "dyn"
+          ? `<span class="eq-tag">[Eş. 9]</span> x<sub>n+1</sub> = (r<sub>0</sub> + Δr<sub>n</sub>)x<sub>n</sub>(1−x<sub>n</sub>) + Dξ<sub>n</sub>`
+          : scenario === "meas"
+          ? `<span class="eq-tag">[Eş. 10]</span> x̃<sub>n</sub> = x<sub>n</sub> + ηξ<sub>n</sub> (yalnızca sensör ölçümü)`
+          : `<span class="eq-tag">[Böl. 3.3]</span> r<sub>gerçek</sub> = r<sub>0</sub> + Δr<sub>sapma</sub>, x*<sub>gerçek</sub> = 1 − 1/r<sub>gerçek</sub>`;
+        box.innerHTML = `
+          <div><span class="eq-tag">[Eş. 1–2]</span> r<sub>0</sub> = 3.8, x* ≈ 0.7368, λ = −1.8, break_tol = 0.05</div>
+          <div><span class="eq-tag">[Eş. 6 OGY]</span> Δr<sub>n</sub> = [r<sub>0</sub>(2x*−1) / (x*(1−x*))]·(x<sub>n</sub>−x*), |x<sub>n</sub>−x*| &lt; 0.015</div>
+          <div><span class="eq-tag">[Eş. 8 TDFC]</span> Δr<sub>n</sub> = 2.50·(x<sub>n</sub> − x<sub>n−1</sub>), ortak bütçe |Δr<sub>n</sub>| ≤ 0.15</div>
+          <div>${sLine}</div>
+        `;
+      } else {
+        const sLine = scenario === "dyn"
+          ? `<span class="eq-tag">[Eş. 9]</span> x<sub>n+1</sub> = 1 − (a<sub>0</sub> + Δa<sub>n</sub>)x<sub>n</sub>² + y<sub>n</sub> + Dξ<sub>n</sub>, y<sub>n+1</sub> = bx<sub>n</sub>`
+          : scenario === "meas"
+          ? `<span class="eq-tag">[Eş. 10]</span> x̃<sub>n</sub> = x<sub>n</sub> + ηξ<sub>n</sub>, ỹ<sub>n</sub> = b·x̃<sub>n−1</sub>`
+          : `<span class="eq-tag">[Böl. 3.3]</span> a<sub>gerçek</sub> = a<sub>0</sub> + Δa<sub>sapma</sub>, (x*<sub>gerçek</sub>, y*<sub>gerçek</sub>) kayar`;
+        box.innerHTML = `
+          <div><span class="eq-tag">[Eş. 3–5]</span> a<sub>0</sub> = 1.4, b = 0.3, (x*,y*) ≈ (0.6314, 0.1894), λ<sub>u</sub> ≈ −1.9237, break_tol = 0.10</div>
+          <div><span class="eq-tag">[Eş. 7 OGY]</span> Δa<sub>n</sub> = [λ<sub>u</sub>(x<sub>n</sub>−x*) + (y<sub>n</sub>−y*)] / (x*)², r &lt; 0.040</div>
+          <div><span class="eq-tag">[Eş. 8 TDFC]</span> Δa<sub>n</sub> = −1.75·(x<sub>n</sub> − x<sub>n−1</sub>), ortak bütçe |Δa<sub>n</sub>| ≤ 0.15</div>
+          <div>${sLine}</div>
+        `;
+      }
+    }
+
+    function renderAll() {
+      const key = `${activeModel}_${activeScenario}`;
+      const idx = parseInt(elSlider.value, 10);
+      const lvls = LEVELS[key];
+      const level = lvls[idx];
+
+      const sym = activeScenario === "dyn" ? "D" : activeScenario === "meas" ? "η" : (activeModel === "loj" ? "Δr" : "Δa");
+      const titleMap = {
+        dyn: "Dinamik Gürültü (D)",
+        meas: "Ölçüm Gürültüsü (η)",
+        drift: activeModel === "loj" ? "Parametre Kayması (Δr)" : "Parametre Kayması (Δa)"
+      };
+      document.getElementById("sliderTitle").textContent = titleMap[activeScenario];
+      document.getElementById("sliderVal").textContent = level.toFixed(4);
+      document.getElementById("tickMin").textContent = lvls[0].toFixed(4);
+      document.getElementById("tickMax").textContent = lvls[15].toFixed(4);
+
+      const seed = Math.max(1, parseInt(elSeed.value, 10) || 42);
+      const trialNo = Math.min(100, Math.max(1, parseInt(elTrial.value, 10) || 1));
+      document.getElementById("nextTrialBtn").textContent = `Yeni Deneme (#${trialNo})`;
+
+      const trialSeed = (seed * 10007 + idx * 97 + trialNo * 31337) >>> 0;
+      const res = simulateTrial(activeModel, activeScenario, level, createRNG(trialSeed), true);
+
+      // Özet şeridi & Denklemler
+      const refRow = REPORT_REF[key][idx];
+      document.getElementById("verdictBar").innerHTML = buildVerdict(activeModel, activeScenario, sym, refRow);
+      updateEquations(activeModel, activeScenario);
+
+      // Kartlar (Seçili Deneme)
+      document.getElementById("ogyTau").textContent = `${res.ogy.tau} adım`;
+      document.getElementById("ogyRmse").textContent = res.ogy.rmse.toFixed(4);
+      document.getElementById("ogyF2").textContent = res.ogy.f2.toFixed(5);
+      const ob = document.getElementById("ogyBadge");
+      ob.textContent = res.ogy.broken ? "Kırıldı" : "Kararlı (2000)";
+      ob.className = "status-badge " + (res.ogy.broken ? "st-fail" : "st-ok");
+
+      document.getElementById("tdfcTau").textContent = `${res.tdfc.tau} adım`;
+      document.getElementById("tdfcRmse").textContent = res.tdfc.rmse.toFixed(4);
+      document.getElementById("tdfcF2").textContent = res.tdfc.f2.toFixed(5);
+      const tb = document.getElementById("tdfcBadge");
+      tb.textContent = res.tdfc.broken ? "Kırıldı" : "Kararlı (2000)";
+      tb.className = "status-badge " + (res.tdfc.broken ? "st-fail" : "st-ok");
+
+      // Grafikler
+      const viewMode = elView.value;
+      drawTimeSeries(document.getElementById("tsCanvas"), res, viewMode);
+
+      const subCanvas = document.getElementById("subCanvas");
+      if (activeSubTab === "ctrl") {
+        document.getElementById("subPlotTitle").textContent =
+          activeModel === "loj"
+            ? "Kontrol Müdahale Sinyali (Δrₙ) ve Ortak Bütçe (±0.15)"
+            : "Kontrol Müdahale Sinyali (Δaₙ) ve Ortak Bütçe (±0.15)";
+        drawControlSignal(subCanvas, res, viewMode);
+      } else {
+        document.getElementById("subPlotTitle").textContent =
+          activeModel === "loj" ? "Dönüş Haritası (xₙ, xₙ₊₁)" : "2B Faz Uzayı (xₙ, yₙ)";
+        drawPhaseSpace(subCanvas, activeModel, res);
+      }
+
+      // Rapor Referans Tablosu
+      document.getElementById("refSub").textContent =
+        `${activeModel === "loj" ? "1B Lojistik Harita" : "2B Hénon Haritası"} • ${titleMap[activeScenario]} = ${refRow.l.toFixed(4)}`;
+      document.getElementById("refBody").innerHTML = `
+        <tr>
+          <td style="text-align:left; font-weight:700; color:var(--ogy);">OGY</td>
+          <td>${refRow.om.toFixed(1)} ± ${refRow.osd.toFixed(1)}</td>
+          <td>${refRow.omed.toFixed(1)}</td>
+          <td><strong>%${refRow.oh}</strong></td>
+          <td>${refRow.or.toFixed(4)}</td>
+          <td>${refRow.of.toFixed(5)}</td>
+          <td rowspan="2" style="font-family:Consolas,monospace; font-size:0.78rem;">${fmtP(refRow.p, refRow.tst)}</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; font-weight:700; color:var(--tdfc);">Parametrik TDFC</td>
+          <td>${refRow.tm.toFixed(1)} ± ${refRow.tsd.toFixed(1)}</td>
+          <td>${refRow.tmed.toFixed(1)}</td>
+          <td><strong>%${refRow.th}</strong></td>
+          <td>${refRow.tr.toFixed(4)}</td>
+          <td>${refRow.tf.toFixed(5)}</td>
+        </tr>
+      `;
+      document.getElementById("liveMcBox").style.display = "none";
+    }
+
+    // Model ve Senaryo Butonları
+    document.querySelectorAll("#modelBtns .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modelBtns .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeModel = btn.dataset.model;
+        elSlider.value = String(CRIT_INDEX[`${activeModel}_${activeScenario}`]);
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#scenarioBtns .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scenarioBtns .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeScenario = btn.dataset.scen;
+        elSlider.value = String(CRIT_INDEX[`${activeModel}_${activeScenario}`]);
+        renderAll();
+      });
+    });
+
+    // Kritik Eşik ve Yeni Deneme Butonları
+    document.getElementById("critBtn").addEventListener("click", () => {
+      elSlider.value = String(CRIT_INDEX[`${activeModel}_${activeScenario}`]);
+      renderAll();
+    });
+
+    document.getElementById("nextTrialBtn").addEventListener("click", () => {
+      let t = parseInt(elTrial.value, 10) || 1;
+      elTrial.value = String((t % 100) + 1);
+      renderAll();
+    });
+
+    // Alt Grafik Sekmeleri
+    document.getElementById("tabCtrl").addEventListener("click", () => {
+      activeSubTab = "ctrl";
+      document.getElementById("tabCtrl").classList.add("active");
+      document.getElementById("tabPhase").classList.remove("active");
+      renderAll();
+    });
+
+    document.getElementById("tabPhase").addEventListener("click", () => {
+      activeSubTab = "phase";
+      document.getElementById("tabPhase").classList.add("active");
+      document.getElementById("tabCtrl").classList.remove("active");
+      renderAll();
+    });
+
+    // Tarayıcıda Canlı 100 Tekrar Doğrulaması
+    document.getElementById("runMcBtn").addEventListener("click", () => {
+      const key = `${activeModel}_${activeScenario}`;
+      const idx = parseInt(elSlider.value, 10);
+      const level = LEVELS[key][idx];
+      const seed = Math.max(1, parseInt(elSeed.value, 10) || 42);
+      const rng = createRNG((seed * 7919 + idx * 101) >>> 0);
+
+      const nTrials = 100;
+      let oSum = 0, tSum = 0, oHay = 0, tHay = 0, oR = 0, tR = 0, oF = 0, tF = 0;
+      const t0 = performance.now();
+      for (let i = 0; i < nTrials; i++) {
+        const res = simulateTrial(activeModel, activeScenario, level, rng, false);
+        oSum += res.ogy.tau; tSum += res.tdfc.tau;
+        if (!res.ogy.broken) oHay++;
+        if (!res.tdfc.broken) tHay++;
+        oR += res.ogy.rmse; tR += res.tdfc.rmse;
+        oF += res.ogy.f2; tF += res.tdfc.f2;
+      }
+      const ms = (performance.now() - t0).toFixed(1);
+      const box = document.getElementById("liveMcBox");
+      box.style.display = "block";
+      box.innerHTML = `
+        <strong>Canlı Doğrulama (n = 100, ${ms} ms):</strong> &nbsp;
+        <span style="color:var(--ogy); font-weight:700;">OGY:</span> ⟨τ⟩ = ${(oSum / nTrials).toFixed(1)}, Başarı = %${oHay}, RMSE = ${(oR / nTrials).toFixed(4)}, ⟨F²⟩ = ${(oF / nTrials).toFixed(5)}
+        &nbsp; | &nbsp;
+        <span style="color:var(--tdfc); font-weight:700;">TDFC:</span> ⟨τ⟩ = ${(tSum / nTrials).toFixed(1)}, Başarı = %${tHay}, RMSE = ${(tR / nTrials).toFixed(4)}, ⟨F²⟩ = ${(tF / nTrials).toFixed(5)}
+      `;
+    });
+
+    [elSlider, elSeed, elTrial, elView].forEach((el) => {
+      el.addEventListener("input", renderAll);
+      el.addEventListener("change", renderAll);
+    });
+    window.addEventListener("resize", renderAll);
+
+    renderAll();
+  </script>
+</body>
+</html>
